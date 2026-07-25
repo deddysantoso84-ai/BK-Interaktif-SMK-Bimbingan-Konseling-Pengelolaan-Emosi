@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahan Ajar & Asesmen Interaktif BK SMK - Kelola Emosi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN for competency radar chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-brain text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight">BK Interaktif SMK</h1>
+                    <p class="text-xs text-indigo-600 font-medium">Bimbingan & Konseling • Pengelolaan Emosi</p>
+                </div>
+            </div>
+
+            <!-- Student Badge & Nav Tabs (Hidden if not logged in) -->
+            <div id="navRightSection" class="hidden flex items-center space-x-2 sm:space-x-4">
+                <nav class="hidden md:flex space-x-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button onclick="switchTab('materi')" id="tabBtnMateri" class="px-3 py-1.5 rounded-lg transition-all text-indigo-700 bg-white shadow-sm">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>Materi Ajar
+                    </button>
+                    <button onclick="switchTab('asesmen')" id="tabBtnAsesmen" class="px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-clipboard-question mr-1.5"></i>Ujian Asesmen
+                    </button>
+                    <button onclick="switchTab('hasil')" id="tabBtnHasil" class="px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-chart-pie mr-1.5"></i>Hasil Nilai
+                    </button>
+                </nav>
+
+                <div class="flex items-center space-x-2 border-l border-slate-200 pl-3 sm:pl-4">
+                    <div class="text-right hidden sm:block">
+                        <div id="userBadgeName" class="text-xs font-bold text-slate-800 truncate max-w-[120px]">Siswa</div>
+                        <div id="userBadgeClass" class="text-[10px] text-slate-500">Kelas SMK</div>
+                    </div>
+                    <button onclick="confirmLogout()" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Keluar / Ganti Akun">
+                        <i class="fa-solid fa-right-from-bracket text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- 1. LOGIN SCREEN -->
+        <section id="loginScreen" class="max-w-md mx-auto my-6 sm:my-10 bg-white p-6 sm:p-8 rounded-2xl shadow-xl border border-slate-100 animate-fade-in">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-3 text-indigo-600">
+                    <i class="fa-solid fa-user-graduate text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Login Siswa SMK</h2>
+                <p class="text-xs text-slate-500 mt-1">Silakan isi identitas Anda untuk mengakses Bahan Ajar & Asesmen Kelola Emosi</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="inputName" required placeholder="Contoh: Ahmad Rizki Pratama" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Kelas <span class="text-rose-500">*</span></label>
+                        <select id="inputClass" required class="w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                            <option value="Kelas 10 SMK">Kelas 10 SMK</option>
+                            <option value="Kelas 11 SMK">Kelas 11 SMK</option>
+                            <option value="Kelas 12 SMK">Kelas 12 SMK</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NISN / NIS</label>
+                        <input type="text" id="inputNisn" placeholder="10 digit NISN" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Konsentrasi Keahlian / Jurusan <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-wrench text-sm"></i>
+                        </span>
+                        <input type="text" id="inputMajor" required placeholder="Contoh: Teknik Komputer & Jaringan / Otomotif" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start space-x-2 text-amber-800 text-xs">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                    <span>Tujuan Pembelajaran: Murid mampu memahami dan mengendalikan emosi dalam kehidupan sehari-hari & dunia kerja SMK.</span>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition duration-200 flex items-center justify-center space-x-2 text-sm">
+                    <span>Masuk Bahan Ajar & Ujian</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. MATERI AJAR INTERAKTIF -->
+        <section id="materiScreen" class="hidden space-y-6 animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl font-black">SEL</div>
+                <div class="relative z-10 max-w-3xl">
+                    <span class="px-3 py-1 bg-indigo-500/30 border border-indigo-400/40 rounded-full text-xs font-semibold text-indigo-200 tracking-wide uppercase">Bahan Ajar Layanan BK SMK</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 leading-tight">Memahami & Mengendalikan Emosi Diri di Sekolah dan Dunia Kerja</h2>
+                    <p class="text-indigo-100 text-xs sm:text-sm mt-2 leading-relaxed">
+                        Sebagai siswa SMK, kamu dipersiapkan menjadi tenaga profesional. Kemampuan mengelola emosi (*Self-Management*) sama pentingnya dengan keterampilan teknis (*hard skills*).
+                    </p>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <button onclick="switchTab('asesmen')" class="bg-white text-indigo-900 hover:bg-indigo-50 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow flex items-center space-x-2 transition">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Mulai Kerjakan 30 Soal Asesmen</span>
+                        </button>
+                        <a href="#teknikMindfulness" class="bg-indigo-700/60 hover:bg-indigo-700/90 text-white border border-indigo-500/50 px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2 transition">
+                            <i class="fa-solid fa-spa"></i>
+                            <span>Praktik Latihan Mindfulness</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Komponen SEL Grid -->
+            <div>
+                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center space-x-2">
+                    <i class="fa-solid fa-cubes text-indigo-600"></i>
+                    <span>5 Kompetensi Sosial & Emosional (SEL)</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg mb-3">1</div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">Self-Awareness</h4>
+                        <p class="text-xs text-slate-500">Mengenali emosi, pemikiran, serta nilai-nilai diri sendiri secara jujur saat menghadapi situasi berat.</p>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg mb-3">2</div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">Self-Management</h4>
+                        <p class="text-xs text-slate-500">Mengatur emosi, dorongan amarah, dan stres secara efektif serta produktif.</p>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg mb-3">3</div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">Social Awareness</h4>
+                        <p class="text-xs text-slate-500">Memahami perspektif orang lain, menunjukkan empati terhadap teman sebaya & pembimbing.</p>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-3">4</div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">Relationship Skills</h4>
+                        <p class="text-xs text-slate-500">Membangun komunikasi sehat, kerja tim di bengkel/lab, dan menyelesaikan konflik secara damai.</p>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg mb-3">5</div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-1">Responsible Decision</h4>
+                        <p class="text-xs text-slate-500">Membuat pilihan tepat berdasarkan etika, keselamatan kerja, dan dampak jangka panjang.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kerangka EMC2 & Teknik Praktis Mindfulness -->
+            <div id="teknikMindfulness" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- EMC2 Overview -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-1">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">Kerangka Kerja EMC²</h3>
+                            <p class="text-xs text-slate-500">UNESCO & MGIEP Model</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 text-xs text-slate-600">
+                        <li class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <strong class="text-indigo-700 block text-sm mb-0.5">Empathy (Empati)</strong>
+                            Memahami perasaan orang lain secara kognitif, emosional, dan mengambil tindakan (*actionable empathy*).
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <strong class="text-indigo-700 block text-sm mb-0.5">Compassion (Bela Rasa)</strong>
+                            Kepekaan merespons penderitaan/kesulitan teman tanpa menghakimi (*non-judgement*).
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <strong class="text-indigo-700 block text-sm mb-0.5">Mindfulness (Kesadaran Penuh)</strong>
+                            Kemampuan hadir secara utuh di saat ini tanpa bereaksi secara impulsif.
+                        </li>
+                        <li class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <strong class="text-indigo-700 block text-sm mb-0.5">Critical Inquiry (Inkuiri Kritis)</strong>
+                            Mengevaluasi emosi dan asumsi secara objektif berdasarkan fakta sebelum bertindak.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 3 Teknik Mindfulness Praktis -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center space-x-2">
+                            <i class="fa-solid fa-wind text-teal-600"></i>
+                            <span>3 Teknik Praktis Menenangkan Emosi (Mindfulness)</span>
+                        </h3>
+                        <span class="text-xs bg-teal-50 text-teal-700 font-semibold px-2.5 py-1 rounded-lg">Cepat & Efektif</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Teknik 1 -->
+                        <div class="p-4 bg-teal-50/50 border border-teal-100 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 bg-teal-100 px-2 py-0.5 rounded">Teknik 1</span>
+                                <h4 class="font-bold text-slate-800 text-sm mt-2 mb-1">Two Feet One Breath</h4>
+                                <p class="text-xs text-slate-600">Berdiri atau duduk tegak, rasakan telapak kaki menapak lantai secara utuh, tarik napas dalam 4 detik, lalu hembuskan pelan.</p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-teal-100 text-[11px] text-teal-800 font-medium">
+                                <i class="fa-solid fa-clock mr-1"></i>Durasi: 1 - 2 Menit
+                            </div>
+                        </div>
+
+                        <!-- Teknik 2 -->
+                        <div class="p-4 bg-indigo-50/50 border border-indigo-100 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded">Teknik 2</span>
+                                <h4 class="font-bold text-slate-800 text-sm mt-2 mb-1">Set Intentions</h4>
+                                <p class="text-xs text-slate-600">Sebelum memulai praktik bengkel/PKL, tetapkan niat positif: <em>"Hari ini saya berniat tetap tenang dan belajar dari kesalahan."</em></p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-indigo-100 text-[11px] text-indigo-800 font-medium">
+                                <i class="fa-solid fa-bullseye mr-1"></i>Awal Hari / Tugas
+                            </div>
+                        </div>
+
+                        <!-- Teknik 3 -->
+                        <div class="p-4 bg-purple-50/50 border border-purple-100 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded">Teknik 3</span>
+                                <h4 class="font-bold text-slate-800 text-sm mt-2 mb-1">Teknik "I Am Aware"</h4>
+                                <p class="text-xs text-slate-600">Saat emosi memuncak, katakan dalam hati: <em>"Saya menyadari bahwa saya sedang marah/cemas, dan itu wajar."</em> Lalu pilih respons tenang.</p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-purple-100 text-[11px] text-purple-800 font-medium">
+                                <i class="fa-solid fa-brain mr-1"></i>Check-in Diri
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-slate-900 text-white rounded-2xl flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm">Sudah siap menguji pemahaman kamu?</h4>
+                            <p class="text-xs text-slate-300">Kerjakan 30 soal asesmen interaktif dengan kasus sehari-hari siswa SMK.</p>
+                        </div>
+                        <button onclick="switchTab('asesmen')" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap shadow transition">
+                            Mulai Ujian Sekarang <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ASESMEN INTERAKTIF (30 SOAL) -->
+        <section id="asesmenScreen" class="hidden space-y-6 animate-fade-in">
+            <!-- Exam Status Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </span>
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">Asesmen Pilihan Ganda (30 Soal)</h2>
+                        <p class="text-xs text-slate-500">Pilihlah satu jawaban yang paling tepat sesuai prinsip kelola emosi</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 text-xs font-semibold">
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600">
+                        <i class="fa-solid fa-list-check text-indigo-600 mr-1.5"></i>
+                        Terjawab: <span id="answeredCount" class="text-indigo-600 font-bold">0</span> / 30
+                    </div>
+                    <button onclick="submitExamConfirmation()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl shadow-md transition flex items-center space-x-1">
+                        <i class="fa-solid fa-paper-plane mr-1"></i>
+                        <span>Selesai & Lihat Nilai</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Navigation Grid -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Navigasi Nomor Soal:</span>
+                    <span class="text-[11px] text-slate-400">Klik nomor untuk berpindah soal</span>
+                </div>
+                <div id="questionNavGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5">
+                    <!-- Numbers 1 to 30 populated via JS -->
+                </div>
+            </div>
+
+            <!-- Active Question Container -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-md relative">
+                <!-- Question Header -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                    <span id="questionBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-100 px-3 py-1 rounded-lg text-xs font-bold">
+                        Soal Nomor <span id="currentQNum">1</span> dari 30
+                    </span>
+                    <span id="questionCategory" class="text-xs font-semibold text-slate-400">
+                        Kategori: Self-Awareness
+                    </span>
+                </div>
+
+                <!-- Question Text -->
+                <h3 id="questionText" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed mb-6">
+                    Loading soal...
+                </h3>
+
+                <!-- Multiple Choice Options -->
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Options A-E generated via JS -->
+                </div>
+
+                <!-- Footer Navigation Buttons -->
+                <div class="flex items-center justify-between border-t border-slate-100 pt-6 mt-6">
+                    <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center space-x-2">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <button id="btnNextQ" onclick="nextQuestion()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow transition flex items-center space-x-2">
+                        <span>Berikutnya</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HASIL NILAI & ANALISIS -->
+        <section id="hasilScreen" class="hidden space-y-6 animate-fade-in">
+            <!-- Score Card Header -->
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xl text-center relative overflow-hidden">
+                <div class="max-w-xl mx-auto space-y-4">
+                    <div class="inline-block p-3 rounded-2xl bg-indigo-50 text-indigo-600 text-3xl mb-1">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Hasil Asesmen Pengelolaan Emosi</h2>
+                    <p class="text-xs text-slate-500">Atas nama: <strong id="resultStudentName" class="text-slate-800">-</strong> (<span id="resultStudentClass">-</span>)</p>
+
+                    <!-- Big Score Display -->
+                    <div class="py-4">
+                        <div class="text-5xl sm:text-6xl font-black text-indigo-600 tracking-tight" id="scoreDisplay">0</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-1">Skor Akhir (Skala 0 - 100)</div>
+                    </div>
+
+                    <!-- Status Badge -->
+                    <div id="statusBadgeContainer" class="inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-bold">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <p id="psychologicalSummary" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        -
+                    </p>
+                </div>
+            </div>
+
+            <!-- Breakdown Statistics & Competency Radar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Summary Stats -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <h3 class="font-bold text-slate-800 text-sm mb-4 border-b pb-2 flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-column text-indigo-600"></i>
+                        <span>Ringkasan Jawaban</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <span class="text-xs font-bold text-emerald-800">Jawaban Benar</span>
+                            <span id="correctAnswersCount" class="text-base font-black text-emerald-600">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-rose-50 rounded-xl border border-rose-100">
+                            <span class="text-xs font-bold text-rose-800">Jawaban Salah</span>
+                            <span id="wrongAnswersCount" class="text-base font-black text-rose-600">0</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+                            <span class="text-xs font-bold text-indigo-800">Persentase Kelulusan</span>
+                            <span id="percentageScore" class="text-base font-black text-indigo-600">0%</span>
+                        </div>
+                    </div>
+                    <button onclick="window.print()" class="mt-4 w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak Rapor Hasil BK</span>
+                    </button>
+                </div>
+
+                <!-- Radar Chart Component -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm md:col-span-2 flex flex-col items-center">
+                    <h3 class="font-bold text-slate-800 text-sm mb-2 w-full text-left flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+                        <span>Analisis Profil Kompetensi SEL (Social Emotional Learning)</span>
+                    </h3>
+                    <div class="w-full max-w-xs sm:max-w-sm h-64 relative">
+                        <canvas id="competencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Question Review & Key Explanations -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b pb-4">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-file-lines text-indigo-600"></i>
+                        <span>Pembahasan Lengkap 30 Soal & Kunci Jawaban</span>
+                    </h3>
+                    <span class="text-xs text-slate-500">Evaluasi Psikologis</span>
+                </div>
+
+                <div id="detailedReviewContainer" class="space-y-4 custom-scrollbar max-h-[600px] overflow-y-auto pr-2">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Dialog (Replaces browser alert/confirm) -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade-in border border-slate-100">
+            <div class="flex items-center space-x-3 text-indigo-600">
+                <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-xl">
+                    <i id="modalIcon" class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="modalTitle" class="font-bold text-slate-800 text-lg">Konfirmasi</h3>
+            </div>
+            <p id="modalMessage" class="text-xs sm:text-sm text-slate-600 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="flex items-center justify-end space-x-3 pt-2">
+                <button id="modalBtnCancel" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button id="modalBtnConfirm" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            &copy; Modul Bahan Ajar & Asesmen Interaktif Bimbingan Konseling SMK • Mengendalikan Emosi
+        </div>
+    </footer>
+
+    <script>
+        // 30 High Quality Multiple Choice Questions for SMK BK (Emotion Management)
+        const questionsData = [
+            {
+                id: 1,
+                category: "Self-Awareness",
+                question: "Saat hasil praktik di bengkel atau laboratorium SMK kamu dikritik keras oleh guru karena tidak sesuai standar, reaksi pertama yang menunjukkan tingkat Self-Awareness (Kesadaran Diri) yang baik adalah...",
+                options: [
+                    "Langsung membela diri dan menyalahkan peralatan praktik yang kurang memadai.",
+                    "Menyadari timbulnya rasa kecewa atau kesal, lalu mengambil napas tenang untuk mendengarkan masukan.",
+                    "Diam saja tetapi menyimpan dendam dan enggan berkonsultasi lagi dengan guru tersebut.",
+                    "Langsung melempar alat praktik karena merasa diejek di depan teman-teman.",
+                    "Pura-pura tidak mendengar dan meninggalkan area bengkel tanpa izin."
+                ],
+                correct: 1,
+                explanation: "Self-Awareness ditandai dengan kemampuan mengenali emosi yang muncul (seperti kecewa) secara jujur tanpa langsung bertindak secara impulsif atau destruktif."
+            },
+            {
+                id: 2,
+                category: "Self-Awareness",
+                question: "Manakah dari pernyataan berikut yang paling tepat menggambarkan emosi dasar manusia?",
+                options: [
+                    "Emosi marah dan cemas adalah emosi terlarang yang tidak boleh dimiliki oleh siswa SMK.",
+                    "Emosi adalah wajar dan alami; yang terpenting adalah bagaimana kita mengekspresikannya secara positif.",
+                    "Siswa yang dewasa tidak pernah merasakan emosi takut atau sedih dalam situasi apa pun.",
+                    "Emosi tidak berpengaruh sama sekali terhadap konsentrasi dan hasil belajar praktik.",
+                    "Semua emosi harus dipendam rapat-rapat agar tidak diketahui oleh orang lain."
+                ],
+                correct: 1,
+                explanation: "Emosi adalah wajar dan fungsional. Kuncinya bukan menekan emosi, melainkan memahami dan meregulasi cara mengekspresikannya secara konstruktif."
+            },
+            {
+                id: 3,
+                category: "Self-Awareness",
+                question: "Riko merasa jantungnya berdebar kencang, tangannya berkeringat, dan kepalanya tegang saat akan maju presentasi laporan PKL. Tanda-tanda fisik ini menunjukkan Riko sedang mengalami...",
+                options: [
+                    "Emosi gembira berlebihan",
+                    "Emosi marah yang meledak-ledak",
+                    "Respons kecemasan/stres terhadap situasi berisiko tinggi",
+                    "Gangguan mental yang tidak bisa disembuhkan",
+                    "Emosi tidak peduli terhadap lingkungan"
+                ],
+                correct: 2,
+                explanation: "Reaksi fisik seperti detak jantung cepat dan keringat dingin adalah sinyal tubuh saat mengalami kecemasan atau tekanan (stres)."
+            },
+            {
+                id: 4,
+                category: "Self-Awareness",
+                question: "Kemampuan untuk mengidentifikasi dan memberi nama pada emosi yang sedang dirasakan (misalnya: 'Saya sedang merasa cemas karena batas waktu tugas dekat') disebut...",
+                options: [
+                    "Emotion Labeling (Penamaan Emosi)",
+                    "Apatisme Sosial",
+                    "Supresi Emosi Total",
+                    "Pengalihan Isu",
+                    "Refleks Otomatis"
+                ],
+                correct: 0,
+                explanation: "Emotion Labeling membantu otak rasional mengambil alih dorongan emosional sehingga individu bisa berpikir lebih jernih."
+            },
+            {
+                id: 5,
+                category: "Self-Awareness",
+                question: "Mengapa siswa SMK penting mengenali emosi pemicu (trigger) marahnya saat bekerja dalam tim?",
+                options: [
+                    "Agar bisa menyalahkan teman kelompok ketika tim gagal.",
+                    "Agar bisa mengantisipasi dan merencanakan respons tenang sebelum konflik terjadi.",
+                    "Agar bisa menghindari semua tugas kelompok di sekolah.",
+                    "Agar guru BK memberikan nilai tambah tanpa ujian.",
+                    "Agar bisa membalas perlakuan teman dengan cara yang sama."
+                ],
+                correct: 1,
+                explanation: "Mengetahui trigger (pemicu) emosi memungkinkan seseorang mengantisipasi dan menyiapkan strategi regulasi diri sebelum amarah meluap."
+            },
+            {
+                id: 6,
+                category: "Self-Awareness",
+                question: "Ketika kamu merasa iri melihat teman sekelas berhasil mendapatkan tempat Praktik Kerja Lapangan (PKL) favorit sedangkan kamu belum, tindakan introspeksi diri terbaik adalah...",
+                options: [
+                    "Mengejek pencapaian teman di media sosial.",
+                    "Mengakui rasa iri tersebut sebagai motivasi untuk memperbaiki berkas lamaran PKL milik sendiri.",
+                    "Menuduh teman menggunakan jalur belakang atau curang.",
+                    "Patah semangat dan berhenti mencari tempat PKL.",
+                    "Pura-pura bahagia di depan teman padahal memusuhinya."
+                ],
+                correct: 1,
+                explanation: "Mengakui rasa iri dan mengubahnya menjadi dorongan evaluasi diri positif merupakan wujud kesadaran emosi yang matang."
+            },
+            {
+                id: 7,
+                category: "Self-Management",
+                question: "Siswa SMK menghadapi jadwal padat antara ujian teori, ujian praktik lab, dan persiapan PKL. Teknik kesadaran penuh (Mindfulness) 'Two Feet One Breath' dilakukan dengan cara...",
+                options: [
+                    "Lari keliling lapangan sampai lelah saat merasa cemas.",
+                    "Berdiri/duduk merasakannya kontak kedua telapak kaki ke lantai sambil menarik napas dalam dan lambat.",
+                    "Menahan napas selama 2 menit sambil memejamkan mata erat-erat.",
+                    "Tidur di kelas saat guru menjelaskan materi.",
+                    "Berteriak sekencang-kencangnya di ruang komputer."
+                ],
+                correct: 1,
+                explanation: "'Two Feet One Breath' bertujuan membumikan diri (grounding) dengan menyadari tumpuan kaki dan pola napas teratur untuk meredakan ketegangan."
+            },
+            {
+                id: 8,
+                category: "Self-Management",
+                question: "Saat dirimu merasa sangat marah karena peralatan praktikum disenggol hingga rusak oleh rekan kelompok, tindakan pengendalian emosi instan dengan teknik STOP mencakup...",
+                options: [
+                    "Stop (Berhenti sejenak), Take a breath (Tarik napas), Observe (Amati pikiran/emosi), Proceed (Lanjutkan dengan bijak).",
+                    "Shout (Berteriak), Threaten (Ancam), Overpower (Kalahkan), Punish (Hukum).",
+                    "Sleep (Tidur), Talk (Bicara keras), Overthink (Pikir berlebihan), Panic (Panik).",
+                    "Silence (Mogok bicara selamanya), Outrage (Ngamuk), Push (Dorong teman).",
+                    "Start (Mulai bertengkar), Take (Ambil barang teman), Offend (Hina), Pass (Pergi)."
+                ],
+                correct: 0,
+                explanation: "Teknik STOP adalah jeda psikologis (Stop, Take a breath, Observe, Proceed) untuk mencegah respons reaktif-agresif."
+            },
+            {
+                id: 9,
+                category: "Self-Management",
+                question: "Sebelum memulai kegiatan belajar/praktik sehari-hari, menetapkan niat positif seperti 'Hari ini saya akan tetap fokus walau ada kesulitan' dikenal dengan teknik mindfulness...",
+                options: [
+                    "Two Feet One Breath",
+                    "Set Intentions",
+                    "Critical Inquiry",
+                    "Actionable Empathy",
+                    "Cognitive Dissonance"
+                ],
+                correct: 1,
+                explanation: "Set Intentions (Menetapkan Niat) mengarahkan fokus pikiran dan sikap mental positif sebelum melangkah ke aktivitas harian."
+            },
+            {
+                id: 10,
+                category: "Self-Management",
+                question: "Dini merasa sangat tertekan dan hendak menangis karena coding programnya mengalami error berulang kali saat deadline. Langkah self-management yang tepat bagi Dini adalah...",
+                options: [
+                    "Membanting laptop agar guru tahu dia sedang kesulitan.",
+                    "Mengambil istirahat sejenak 5 menit, menenangkan pikiran, lalu mengecek kode secara bertahap.",
+                    "Menyuruh teman mengerjakan seluruh kodenya.",
+                    "Menyerah total dan keluar dari jurusan SMK tersebut.",
+                    "Marah-marah kepada guru pembimbing laboratorium."
+                ],
+                correct: 1,
+                explanation: "Memberi jeda singkat pada otak saat mengalami frustrasi dapat memulihkan fungsi kognitif untuk menyelesaikan masalah."
+            },
+            {
+                id: 11,
+                category: "Self-Management",
+                question: "Apa perbedaan utama antara reaksi emosional spontan dan respons emosional terkendali?",
+                options: [
+                    "Reaksi dilakukan tanpa berpikir panjang; respons melibatkan jeda berpikir dan pertimbangan dampak.",
+                    "Reaksi selalu benar; respons selalu salah.",
+                    "Reaksi membutuhkan waktu 1 jam; respons terjadi dalam 1 detik.",
+                    "Reaksi hanya dilakukan guru; respons dilakukan siswa.",
+                    "Tidak ada perbedaan sama sekali di antara keduanya."
+                ],
+                correct: 0,
+                explanation: "Reaksi bersifat impulsif driven by emotion, sedangkan respons memuat jeda kesadaran untuk mempertimbangkan tindakan terbaik."
+            },
+            {
+                id: 12,
+                category: "Self-Management",
+                question: "Guna mencegah timbulnya stres kronis selama masa SMK, bentuk pola hidup yang mendukung regulasi emosi sehat adalah...",
+                options: [
+                    "Begadang saban malam main game online dan minum kopi berlebihan.",
+                    "Membagi waktu dengan baik antara belajar, olahraga, istirahat cukup, serta curhat positif.",
+                    "Menyimpan semua beban masalah sendirian tanpa pernah berkomunikasi.",
+                    "Selalu menunda pekerjaan rumah sampai menit-menit terakhir.",
+                    "Mengkonsumsi makanan tinggi gula setiap kali merasa kesal."
+                ],
+                correct: 1,
+                explanation: "Kesehatan fisik (tidur, olahraga, manajemen waktu) berbanding lurus dengan ketahanan emosional diri (emotional resilience)."
+            },
+            {
+                id: 13,
+                category: "Social Awareness",
+                question: "Mengetahui dan memahami perasaan teman sekelas yang sedang sedih karena sepeda motornya rusak saat menuju sekolah merupakan bentuk...",
+                options: [
+                    "Cognitive Empathy (Empati Kognitif)",
+                    "Apatisme Lingkungan",
+                    "Simpati Pasif",
+                    "Egoisme Remaja",
+                    "Kritik Konstruktif"
+                ],
+                correct: 0,
+                explanation: "Cognitive Empathy adalah kemampuan kognitif dalam memahami perspektif dan kondisi emosional yang dialami orang lain."
+            },
+            {
+                id: 14,
+                category: "Social Awareness",
+                question: "Ketika melihat teman kelompok PKL di industri tampak kebingungan dan takut bertanya kepada teknisi senior, sikap peduli sosial yang paling tepat kamu lakukan adalah...",
+                options: [
+                    "Tertawa dan menuduh teman penakut.",
+                    "Mendampinginya dan menawarkan untuk bertanya bersama-sama kepada pembimbing.",
+                    "Melaporkan kelemahan teman ke pimpinan perusahaan.",
+                    "Meninggalkan teman sendirian agar dia belajar sendiri secara keras.",
+                    "Pura-pura tidak tahu agar kamu terlihat lebih menonjol."
+                ],
+                correct: 1,
+                explanation: "Bentuk empati nyata (Actionable/Compassionate Empathy) adalah memberikan dorongan dan bantuan nyata kepada kawan yang mengalami kesulitan."
+            },
+            {
+                id: 15,
+                category: "Social Awareness",
+                question: "Salah satu atribut Compassion menurut Gilbert adalah 'Non-Judgement', yang berarti...",
+                options: [
+                    "Menilai orang lain secara cepat dari penampilan luarnya.",
+                    "Menerima kondisi atau emosi orang lain tanpa rasa frustrasi, marah, atau memandang rendah.",
+                    "Menghakimi kesalahan teman di depan khalayak umum.",
+                    "Mengabaikan semua aturan norma di sekolah.",
+                    "Menolak memberikan bantuan kepada orang asing."
+                ],
+                correct: 1,
+                explanation: "'Non-judgement' artinya tidak terburu-buru menghakimi atau menyudutkan orang lain yang sedang tertimpa masalah."
+            },
+            {
+                id: 16,
+                category: "Social Awareness",
+                question: "Di bengkel otomotif SMK, terjadi perbedaan pendapat antara kamu dan rekan tim dalam merangkai kelistrikan. Cara menghargai norma & perspektif teman adalah...",
+                options: [
+                    "Memaksa pendapat pribadi harus dipakai tanpa mau mendengar penjelasan teman.",
+                    "Mendengarkan alasan teknik teman dengan tenang sebelum mencari solusi gabungan yang aman.",
+                    "Mengajak bertengkar fisik di luar area bengkel.",
+                    "Mengadu ke wali kelas bahwa temanmu tidak kompeten.",
+                    "Mogok melanjutkan tugas kelompok."
+                ],
+                correct: 1,
+                explanation: "Mendengarkan perspektif orang lain secara terbuka adalah cermin dari Social Awareness dan toleransi kerja kelompok."
+            },
+            {
+                id: 17,
+                category: "Social Awareness",
+                question: "Mengapa penting bagi siswa SMK untuk menyesuaikan bahasa dan nada bicara saat berbicara dengan pembimbing industri PKL?",
+                options: [
+                    "Agar terlihat berpura-pura baik saja.",
+                    "Bentuk kesadaran sosial (Social Awareness) terhadap etika dan norma profesional di dunia kerja.",
+                    "Agar diperbolehkan pulang cepat setiap hari.",
+                    "Karena siswa SMK tidak boleh memiliki pendapat sendiri.",
+                    "Hanya formalitas tanpa arti psikologis."
+                ],
+                correct: 1,
+                explanation: "Memahami norma lingkungan profesional dan menyesuaikan komunikasi adalah indikator kecerdasan sosial dalam dunia kerja."
+            },
+            {
+                id: 18,
+                category: "Social Awareness",
+                question: "Siswa yang memiliki kepekaan rasa (Compassion) tinggi ketika melihat temannya menjadi korban cyberbullying di grup kelas akan...",
+                options: [
+                    "Ikut meramaikan dengan stiker mengejek.",
+                    "Merangkul korban secara pribadi, memberi dukungan emosional, dan melapor ke Guru BK.",
+                    "Menyebarkan screenshot bully tersebut ke grup lain.",
+                    "Membela pelaku bully karena dianggap lucu.",
+                    "Keluar dari grup tanpa peduli."
+                ],
+                correct: 1,
+                explanation: "Compassion mendorong seseorang menjadi agen perubahan positif (upstander) dengan memberi dukungan emosional nyata dan pencegahan."
+            },
+            {
+                id: 19,
+                category: "Relationship Skills",
+                question: "Saat terjadi konflik antaranggota tim dalam pembuatan projek kewirausahaan SMK, teknik komunikasi assertif yang efektif adalah...",
+                options: [
+                    "Menggunakan kata 'Saya merasa...' untuk menyampaikan hambatan tanpa menyudutkan pribadi lawan bicara.",
+                    "Membentak dengan kata-kata kasar agar semua tunduk.",
+                    "Diam namun merusak hasil projek secara sembunyi-sembunyi.",
+                    "Mengirimkan pesan sindiran terselubung di media sosial.",
+                    "Memblokir nomor telepon seluruh anggota kelompok."
+                ],
+                correct: 0,
+                explanation: "Komunikasi asertif menggunakan bahasa 'I-Message' berfokus pada emosi dan solusi tanpa menyerang kepribadian orang lain."
+            },
+            {
+                id: 20,
+                category: "Relationship Skills",
+                question: "Sikap aktif mendengarkan (Active Listening) saat berdiskusi dengan teman ditunjukkan melalui...",
+                options: [
+                    "Bermain HP sambil sesekali mengangguk tanpa konsentrasi.",
+                    "Menatap pembicara, mengangguk, tidak menyela, dan mengkonfirmasi poin pemikiran teman.",
+                    "Langsung memotong pembicaraan sebelum teman selesai bicara.",
+                    "Melihat ke arah lain dan menunjukkan wajah bosan.",
+                    "Menyiapkan kalimat bantahan saat teman sedang berbicara."
+                ],
+                correct: 1,
+                explanation: "Active listening membutuhkan kontak mata, perhatian utuh, serta mengonfirmasi pemahaman tanpa memotong percakapan."
+            },
+            {
+                id: 21,
+                category: "Relationship Skills",
+                question: "Manakah ciri dari pertemanan yang sehat dan saling mendukung (Supportive Relationship) di SMK?",
+                options: [
+                    "Saling mengajak bolos sekolah dan merokok di belakang kantin.",
+                    "Saling menghargai batas pribadi, memotivasi berkembang, dan saling mengingatkan saat keliru.",
+                    "Meminta teman mengerjakan semua tugas sekolah dengan ancaman musuh.",
+                    "Hanya mau berteman jika teman tersebut kaya.",
+                    "Saling menyembunyikan kesalahan yang melanggar hukum."
+                ],
+                correct: 1,
+                explanation: "Hubungan relasi yang sehat ditandai saling menghargai, motivasi positif, dan integritas dalam mendukung kebaikan bersama."
+            },
+            {
+                id: 22,
+                category: "Relationship Skills",
+                question: "Ketika kamu tidak sengaja merusak alat ukur presisi milik sekolah saat praktik, respons bertanggung jawab terbaik terhadap hubungan kerja adalah...",
+                options: [
+                    "Menyembunyikan alat tersebut di laci paling bawah agar tidak ketahuan.",
+                    "Segera melapor jujur kepada guru/teknisi lab, meminta maaf, dan bersedia mengikuti prosedur penggantian.",
+                    "Pura-pura menunjuk teman sebelah sebagai pelakunya.",
+                    "Langsung pulang sebelum jam sekolah berakhir.",
+                    "Menyalahkan kualitas alat yang rapuh di depan kelas."
+                ],
+                correct: 1,
+                explanation: "Kejujuran dan keberanian bertanggung jawab atas kesalahan mempertahankan kepercayaan dalam hubungan profesional."
+            },
+            {
+                id: 23,
+                category: "Relationship Skills",
+                question: "Mengapa memaafkan kesalahan teman kelompok setelah konflik berselisih paham penting bagi kesehatan emosi pribadi?",
+                options: [
+                    "Agar kita terlihat lemah di mata kawan-kawan.",
+                    "Melepaskan beban dendam yang menguras energi emosional dan memulihkan kolaborasi kerja.",
+                    "Agar teman tersebut bisa mengulangi kesalahannya lagi.",
+                    "Hanya formalitas agar tidak dimarahi Wali Kelas.",
+                    "Sama sekali tidak ada manfaatnya."
+                ],
+                correct: 1,
+                explanation: "Memaafkan adalah langkah mengelola emosi internal agar terbebas dari kebencian berlarut-larut yang merugikan fokus diri."
+            },
+            {
+                id: 24,
+                category: "Relationship Skills",
+                question: "Dalam dinamika kelompok SMK, batasan emosional yang sehat (healthy boundaries) berarti...",
+                options: [
+                    "Menolak semua permintaan bantuan dari siapapun.",
+                    "Berani berkata 'tidak' secara sopan jika permintaan teman melanggar prinsip/keamanan kerja.",
+                    "Selalu menuruti kehendak teman walaupun merugikan diri sendiri.",
+                    "Tidak mau menyapa orang di luar kelompok sendiri.",
+                    "Menutup diri dari pergaulan di sekolah."
+                ],
+                correct: 1,
+                explanation: "Healthy boundaries adalah kemampuan menjaga prinsip diri dan bertindak asertif tanpa menjadi kasar."
+            },
+            {
+                id: 25,
+                category: "Responsible Decision-Making",
+                question: "Tahapan Critical Inquiry (Inkuiri Kritis) dalam mengendalikan emosi saat menerima rumor atau kabar miring adalah...",
+                options: [
+                    "Langsung marah dan menyebarkan kabar tersebut ke seluruh kontak WhatsApp.",
+                    "Mengamati detail fakta, menguji kebenaran informasi secara objektif sebelum menarik kesimpulan bertindak.",
+                    "Percaya 100% pada postingan gosip media sosial.",
+                    "Menyerang individu yang digosipkan tanpa konfirmasi.",
+                    "Menghapus aplikasi percakapan secara emosional."
+                ],
+                correct: 1,
+                explanation: "Critical Inquiry menekankan proses evaluasi logis, cek fakta, dan penarikan kesimpulan berdasar bukti objektif sebelum merespons."
+            },
+            {
+                id: 26,
+                category: "Responsible Decision-Making",
+                question: "Seorang siswa SMK diajak bolos oleh senior saat jam praktik kerja bengkel. Pengambilan keputusan bertanggung jawab (Responsible Decision Making) didasarkan pada...",
+                options: [
+                    "Rasa takut dianggap tidak solid oleh senior.",
+                    "Pertimbangan risiko masa depan, aturan sekolah, keselamatan, dan integritas diri.",
+                    "Keinginan mencari hiburan sesaat.",
+                    "Mengikuti keputusan mayoritas teman tanpa berpikir.",
+                    "Rasa gengsi agar terlihat gaul."
+                ],
+                correct: 1,
+                explanation: "Pengambilan keputusan bertanggung jawab selalu mempertimbangkan konsekuensi moral, etika, aturan, serta keselamatan jangka panjang."
+            },
+            {
+                id: 27,
+                category: "Responsible Decision-Making",
+                question: "Ketika kamu menyadari telah membuat kesalahan dalam perhitungan desain projek akhir SMK, tindakan paling rasional adalah...",
+                options: [
+                    "Mengubah data secara palsu agar terlihat benar.",
+                    "Mengevaluasi letak kekeliruan, berkonsultasi dengan pembimbing, dan merancang ulang bagian yang keliru.",
+                    "Menyalahkan aplikasi perangkat lunak yang digunakan.",
+                    "Berhenti melanjutkan projek dan tidak ikut ujian.",
+                    "Menutup-nutupi kesalahan sampai hari pameran."
+                ],
+                correct: 1,
+                explanation: "Mengakui kekeliruan teknis dan mencari solusi korektif merupakan bentuk kematangan keputusan kognitif-emosional."
+            },
+            {
+                id: 28,
+                category: "Responsible Decision-Making",
+                question: "Apa konsekuensi jangka panjang jika seseorang selalu mengambil keputusan saat emosi sedang puncak amarah (emotional flooding)?",
+                options: [
+                    "Keputusannya selalu tepat dan memuaskan.",
+                    "Sering timbul penyesalan karena keputusan diambil tanpa pertimbangan logika yang matang.",
+                    "Akan dihargai sebagai pahlawan oleh teman-teman.",
+                    "Emosi marah akan hilang selamanya.",
+                    "Meningkatkan keterampilan teknis di sekolah."
+                ],
+                correct: 1,
+                explanation: "Saat 'emotional flooding', otak rasional (prefrontal cortex) terhalangi oleh otak emosi (amygdala), memicu keputusan impulsif yang memicu penyesalan."
+            },
+            {
+                id: 29,
+                category: "Responsible Decision-Making",
+                question: "Kamu menghadapi situasi pilihan: Fokus menyelesaikan laporan PKL yang menumpuk atau ikut nongkrong sampai larut malam. Cara menentukan prioritas bijak adalah...",
+                options: [
+                    "Nongkrong dahulu, laporan dipikirkan minggu depan.",
+                    "Menganalisis dampak jangka panjang, menyelesaikan laporan penting terlebih dahulu, baru menjadwalkan santai.",
+                    "Memilih tidak melakukan keduanya dan tidur seharian.",
+                    "Mengerjakan laporan sambil nongkrong hingga tidak konsentrasi.",
+                    "Menyuruh orang tua membuatkan laporan PKL."
+                ],
+                correct: 1,
+                explanation: "Mempertimbangkan urutan prioritas dan konsekuensi masa depan adalah indikator utama kecerdasan regulasi emosi & keputusan."
+            },
+            {
+                id: 30,
+                category: "Responsible Decision-Making",
+                question: "Implementasi teknik 'I Am Aware' saat kamu mulai merasa putus asa dalam mencari pekerjaan/tempat magang SMK adalah...",
+                options: [
+                    "Mengucapkan: 'Saya sadar saya sedang merasa cemas/kecewa, tapi ini wajar. Saya akan coba perbaiki CV dan evaluasi strategi.'",
+                    "Mengutuk diri sendiri bahwa kamu tidak berbakat.",
+                    "Menyalahkan keadaan ekonomi keluarga secara agresif.",
+                    "Mengunci diri di kamar dan menolak makan.",
+                    "Menghapus semua akun pencarian kerja."
+                ],
+                correct: 0,
+                explanation: "Teknik 'I Am Aware' memvalidasi emosi tanpa menghakimi, lalu memandu otak untuk tetap berorientasi pada pemecahan masalah (problem-solving)."
+            }
+        ];
+
+        // State Management
+        let currentUser = {
+            name: "",
+            classGrade: "",
+            major: "",
+            nisn: ""
+        };
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let competencyChartInstance = null;
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById('inputName').value.trim();
+            const classGrade = document.getElementById('inputClass').value;
+            const major = document.getElementById('inputMajor').value.trim();
+            const nisn = document.getElementById('inputNisn').value.trim();
+
+            if (!name || !major) {
+                showModal("Peringatan", "Mohon isi Nama Lengkap dan Jurusan SMK Anda terlebih dahulu.", "fa-triangle-exclamation");
+                return;
+            }
+
+            currentUser = { name, classGrade, major, nisn };
+
+            // Update UI Badges
+            document.getElementById('userBadgeName').innerText = name;
+            document.getElementById('userBadgeClass').innerText = `${classGrade} • ${major}`;
+            document.getElementById('navRightSection').classList.remove('hidden');
+
+            // Switch to Materi Screen by default
+            switchTab('materi');
+            initQuestionNavGrid();
+        }
+
+        function confirmLogout() {
+            showModal("Konfirmasi Keluar", "Apakah Anda yakin ingin keluar / berganti akun siswa?", "fa-right-from-bracket", () => {
+                currentUser = { name: "", classGrade: "", major: "", nisn: "" };
+                userAnswers.fill(null);
+                currentQuestionIndex = 0;
+                document.getElementById('navRightSection').classList.add('hidden');
+                
+                // Hide screens, show login
+                document.getElementById('materiScreen').classList.add('hidden');
+                document.getElementById('asesmenScreen').classList.add('hidden');
+                document.getElementById('hasilScreen').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('loginForm').reset();
+            });
+        }
+
+        function switchTab(tabName) {
+            const materiScreen = document.getElementById('materiScreen');
+            const asesmenScreen = document.getElementById('asesmenScreen');
+            const hasilScreen = document.getElementById('hasilScreen');
+
+            const tabBtnMateri = document.getElementById('tabBtnMateri');
+            const tabBtnAsesmen = document.getElementById('tabBtnAsesmen');
+            const tabBtnHasil = document.getElementById('tabBtnHasil');
+
+            // Hide all screens
+            materiScreen.classList.add('hidden');
+            asesmenScreen.classList.add('hidden');
+            hasilScreen.classList.add('hidden');
+
+            // Reset tab styles
+            [tabBtnMateri, tabBtnAsesmen, tabBtnHasil].forEach(btn => {
+                btn.className = "px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900";
+            });
+
+            if (tabName === 'materi') {
+                materiScreen.classList.remove('hidden');
+                tabBtnMateri.className = "px-3 py-1.5 rounded-lg transition-all text-indigo-700 bg-white shadow-sm font-bold";
+            } else if (tabName === 'asesmen') {
+                asesmenScreen.classList.remove('hidden');
+                tabBtnAsesmen.className = "px-3 py-1.5 rounded-lg transition-all text-indigo-700 bg-white shadow-sm font-bold";
+                renderQuestion(currentQuestionIndex);
+            } else if (tabName === 'hasil') {
+                hasilScreen.classList.remove('hidden');
+                tabBtnHasil.className = "px-3 py-1.5 rounded-lg transition-all text-indigo-700 bg-white shadow-sm font-bold";
+                calculateAndRenderResults();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initQuestionNavGrid() {
+            const grid = document.getElementById('questionNavGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.createElement('button');
+                btn.id = `navNumBtn_${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                btn.className = getNavBtnClass(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function getNavBtnClass(index) {
+            const isAnswered = userAnswers[index] !== null;
+            const isCurrent = index === currentQuestionIndex;
+
+            let base = "h-8 w-full rounded-lg text-xs font-bold transition flex items-center justify-center border ";
+            if (isCurrent) {
+                return base + "bg-indigo-600 text-white border-indigo-700 shadow-md ring-2 ring-indigo-300";
+            }
+            if (isAnswered) {
+                return base + "bg-emerald-100 text-emerald-800 border-emerald-300";
+            }
+            return base + "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+        }
+
+        function updateNavGridUI() {
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.getElementById(`navNumBtn_${i}`);
+                if (btn) btn.className = getNavBtnClass(i);
+            }
+            // Update answered count
+            const count = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answeredCount').innerText = count;
+        }
+
+        function renderQuestion(index) {
+            currentQuestionIndex = index;
+            const q = questionsData[index];
+
+            document.getElementById('currentQNum').innerText = index + 1;
+            document.getElementById('questionCategory').innerText = `Kategori: ${q.category}`;
+            document.getElementById('questionText').innerText = q.question;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const optionPrefixes = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, optIdx) => {
+                const isSelected = userAnswers[index] === optIdx;
+                const optDiv = document.createElement('div');
+                optDiv.onclick = () => selectAnswer(index, optIdx);
+
+                optDiv.className = `p-4 rounded-xl border-2 transition cursor-pointer flex items-start space-x-3 ${
+                    isSelected 
+                    ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 shadow-sm' 
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                }`;
+
+                optDiv.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0 transition ${
+                        isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                    }">
+                        ${optionPrefixes[optIdx]}
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium pt-0.5 leading-relaxed">
+                        ${optText}
+                    </div>
+                `;
+                container.appendChild(optDiv);
+            });
+
+            // Update Prev / Next Buttons
+            document.getElementById('btnPrevQ').disabled = index === 0;
+            document.getElementById('btnPrevQ').style.opacity = index === 0 ? "0.5" : "1";
+
+            const nextBtn = document.getElementById('btnNextQ');
+            if (index === questionsData.length - 1) {
+                nextBtn.innerHTML = `<span>Selesai</span> <i class="fa-solid fa-check-double"></i>`;
+                nextBtn.onclick = submitExamConfirmation;
+            } else {
+                nextBtn.innerHTML = `<span>Berikutnya</span> <i class="fa-solid fa-chevron-right"></i>`;
+                nextBtn.onclick = nextQuestion;
+            }
+
+            updateNavGridUI();
+        }
+
+        function selectAnswer(qIndex, optionIndex) {
+            userAnswers[qIndex] = optionIndex;
+            renderQuestion(qIndex);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questionsData.length - 1) {
+                renderQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                renderQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function jumpToQuestion(index) {
+            renderQuestion(index);
+        }
+
+        function submitExamConfirmation() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            const remaining = questionsData.length - answered;
+
+            let msg = `Anda telah menjawab ${answered} dari 30 soal.`;
+            if (remaining > 0) {
+                msg += ` Masih ada ${remaining} soal yang belum dijawab. Yakin ingin mengumpulkan ujian sekarang?`;
+            } else {
+                msg += ` Semua soal telah terisi. Yakin ingin mengumpulkan?`;
+            }
+
+            showModal("Kumpulkan Ujian Asesmen", msg, "fa-paper-plane", () => {
+                switchTab('hasil');
+            });
+        }
+
+        function calculateAndRenderResults() {
+            let correctCount = 0;
+            const categoryScores = {
+                "Self-Awareness": { correct: 0, total: 0 },
+                "Self-Management": { correct: 0, total: 0 },
+                "Social Awareness": { correct: 0, total: 0 },
+                "Relationship Skills": { correct: 0, total: 0 },
+                "Responsible Decision-Making": { correct: 0, total: 0 }
+            };
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if (categoryScores[q.category]) {
+                    categoryScores[q.category].total++;
+                }
+
+                if (userAns === q.correct) {
+                    correctCount++;
+                    if (categoryScores[q.category]) {
+                        categoryScores[q.category].correct++;
+                    }
+                }
+            });
+
+            const wrongCount = questionsData.length - correctCount;
+            const finalScore = Math.round((correctCount / questionsData.length) * 100);
+
+            // Populate Score Displays
+            document.getElementById('resultStudentName').innerText = currentUser.name || "Siswa SMK";
+            document.getElementById('resultStudentClass').innerText = `${currentUser.classGrade || "Kelas SMK"} - ${currentUser.major || "Jurusan"}`;
+            document.getElementById('scoreDisplay').innerText = finalScore;
+            document.getElementById('correctAnswersCount').innerText = `${correctCount} Soal`;
+            document.getElementById('wrongAnswersCount').innerText = `${wrongCount} Soal`;
+            document.getElementById('percentageScore').innerText = `${finalScore}%`;
+
+            // Status Badge & Psychological Summary
+            const statusContainer = document.getElementById('statusBadgeContainer');
+            const summaryElem = document.getElementById('psychologicalSummary');
+
+            if (finalScore >= 85) {
+                statusContainer.className = "inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                statusContainer.innerHTML = `<i class="fa-solid fa-award text-emerald-600 text-sm"></i> <span>Tingkat Kematangan Emosi: SANGAT BAIK (Tinggi)</span>`;
+                summaryElem.innerHTML = `Selamat <strong>${currentUser.name}</strong>! Kamu memiliki pemahaman dan ketahanan regulasi emosi yang luar biasa. Kamu mampu menerapkan prinsip kesadaran diri, emosional mindfulness, serta pengambilan keputusan kritis secara mature di lingkungan sekolah maupun bengkel/tempat PKL SMK.`;
+            } else if (finalScore >= 70) {
+                statusContainer.className = "inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-300";
+                statusContainer.innerHTML = `<i class="fa-solid fa-thumbs-up text-indigo-600 text-sm"></i> <span>Tingkat Kematangan Emosi: BAIK (Cukup Terampil)</span>`;
+                summaryElem.innerHTML = `Hasil yang bagus <strong>${currentUser.name}</strong>! Kamu sudah cukup mahir mengenali dan mengendalikan emosi diri dalam situasi sehari-hari. Pertahankan serta tingkatkan latihan kesadaran penuh (Mindfulness) saat menghadapi situasi tekanan tinggi di SMK.`;
+            } else if (finalScore >= 55) {
+                statusContainer.className = "inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+                statusContainer.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm"></i> <span>Tingkat Kematangan Emosi: CUKUP (Perlu Latihan)</span>`;
+                summaryElem.innerHTML = `Halo <strong>${currentUser.name}</strong>, kamu sudah memahami konsep dasar emosi, namun masih memerlukan latihan rutin dalam mengontrol respons spontan saat amarah atau kecemasan muncul. Pelajari kembali bab Mindfulness pada modul interaktif.`;
+            } else {
+                statusContainer.className = "inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300";
+                statusContainer.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 text-sm"></i> <span>Tingkat Kematangan Emosi: PERLU BINGBINGAN KONSULTASI</span>`;
+                summaryElem.innerHTML = `Halo <strong>${currentUser.name}</strong>, kamu disarankan untuk berkonsultasi dan berbincang santai dengan Guru Bimbingan Konseling (BK) sekolah. Guru BK siap membantu menemukan strategi pengelolaan emosi yang paling pas untukmu.`;
+            }
+
+            // Render Radar Chart
+            renderRadarChart(categoryScores);
+
+            // Render Detailed Review
+            renderDetailedReview();
+        }
+
+        function renderRadarChart(categoryScores) {
+            const ctx = document.getElementById('competencyChart').getContext('2d');
+
+            const labels = [
+                'Self-Awareness',
+                'Self-Management',
+                'Social Awareness',
+                'Relationship Skills',
+                'Decision Making'
+            ];
+
+            const percentages = labels.map(label => {
+                const key = label === 'Decision Making' ? 'Responsible Decision-Making' : label;
+                const cat = categoryScores[key];
+                return cat && cat.total > 0 ? Math.round((cat.correct / cat.total) * 100) : 0;
+            });
+
+            if (competencyChartInstance) {
+                competencyChartInstance.destroy();
+            }
+
+            competencyChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Penguasaan Kompetensi SEL (%)',
+                        data: percentages,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#f1f5f9' },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { stepSize: 20, font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function renderDetailedReview() {
+            const container = document.getElementById('detailedReviewContainer');
+            container.innerHTML = '';
+
+            const optionPrefixes = ['A', 'B', 'C', 'D', 'E'];
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+                const isUnanswered = userAns === null;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `p-4 sm:p-5 rounded-2xl border ${
+                    isCorrect 
+                    ? 'border-emerald-200 bg-emerald-50/30' 
+                    : isUnanswered 
+                    ? 'border-amber-200 bg-amber-50/30' 
+                    : 'border-rose-200 bg-rose-50/30'
+                }`;
+
+                let statusBadge = '';
+                if (isCorrect) {
+                    statusBadge = `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Benar</span>`;
+                } else if (isUnanswered) {
+                    statusBadge = `<span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold"><i class="fa-solid fa-minus mr-1"></i> Tidak Dijawab</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 rounded-lg text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i> Salah</span>`;
+                }
+
+                const userAnsText = isUnanswered ? "<em>Belum dijawab</em>" : `<strong>${optionPrefixes[userAns]}.</strong> ${q.options[userAns]}`;
+                const correctAnsText = `<strong>${optionPrefixes[q.correct]}.</strong> ${q.options[q.correct]}`;
+
+                itemDiv.innerHTML = `
+                    <div class="flex items-center justify-between border-b pb-2 mb-3">
+                        <span class="text-xs font-bold text-slate-700">Soal #${idx + 1} (${q.category})</span>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-3">${q.question}</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-100/60 text-emerald-900' : 'bg-rose-100/60 text-rose-900'}">
+                            <span class="block text-[10px] uppercase font-extrabold opacity-70">Jawaban Kamu:</span>
+                            ${userAnsText}
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-indigo-100/60 text-indigo-900">
+                            <span class="block text-[10px] uppercase font-extrabold opacity-70">Kunci Jawaban Benar:</span>
+                            ${correctAnsText}
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-indigo-700 block mb-0.5"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Pembahasan Psikologis:</strong>
+                        ${q.explanation}
+                    </div>
+                `;
+
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function showModal(title, message, iconClass = "fa-circle-question", onConfirm = null) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            document.getElementById('modalIcon').className = `fa-solid ${iconClass}`;
+
+            const btnConfirm = document.getElementById('modalBtnConfirm');
+            const btnCancel = document.getElementById('modalBtnCancel');
+
+            modal.classList.remove('hidden');
+
+            btnConfirm.onclick = () => {
+                modal.classList.add('hidden');
+                if (onConfirm) onConfirm();
+            };
+
+            btnCancel.onclick = () => {
+                modal.classList.add('hidden');
+            };
+        }
+
+        // Window Onload Initialization
+        window.onload = function() {
+            // Default load
+            console.log("BK Interactive Modul Kelola Emosi SMK loaded successfully.");
+        };
+    </script>
+</body>
+</html>
